@@ -75,7 +75,7 @@ npm test            # vitest unit/integration tests (client + server)
 | Variable          | Default            | Description                                  |
 | ----------------- | ------------------ | -------------------------------------------- |
 | `GEMINI_API_KEY`  | _(required)_       | Google Gemini API key.                       |
-| `GEMINI_MODEL`    | `gemini-1.5-flash` | Model used for analysis.                     |
+| `GEMINI_MODEL`    | `gemini-flash-latest` | Model used for analysis.                     |
 | `PORT`            | `5000`             | Server port.                                 |
 | `MAX_UPLOAD_BYTES`| `5242880` (5 MB)   | Max resume upload size.                      |
 
