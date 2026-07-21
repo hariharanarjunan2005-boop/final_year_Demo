@@ -1,0 +1,26 @@
+{
+  "name": "ai-resume-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-powered resume analyzer using Google Gemini, React and Express.",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "build": "npm --workspace client run build && npm --workspace server run build",
+    "start": "npm --workspace server run start",
+    "lint": "npm --workspace client run lint && npm --workspace server run lint",
+    "typecheck": "npm --workspace client run typecheck && npm --workspace server run typecheck",
+    "test": "npm --workspace server run test && npm --workspace client run test"
+  },
+  "devDependencies": {
+    "concurrently": "8.2.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
