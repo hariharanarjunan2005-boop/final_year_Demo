@@ -18,9 +18,13 @@ export function createApp(): Application {
 
   app.use('/api', analyzeRouter);
 
-  // Serve the built client in production (single-host deploy).
-  const clientDist = path.resolve(__dirname, '../../client/dist');
-  if (fs.existsSync(clientDist)) {
+  // Serve the built client in production (single-host deploy). Resolve the
+  // dist folder from either the repo root or the server/ working directory.
+  const clientDist = [
+    path.resolve(process.cwd(), 'client/dist'),
+    path.resolve(process.cwd(), '../client/dist'),
+  ].find((p) => fs.existsSync(p));
+  if (clientDist) {
     app.use(express.static(clientDist));
     app.get(/^(?!\/api).*/, (_req: Request, res: Response) => {
       res.sendFile(path.join(clientDist, 'index.html'));
