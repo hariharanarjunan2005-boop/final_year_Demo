@@ -17,12 +17,14 @@ export default function App() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [configured, setConfigured] = useState<boolean | null>(null);
+  const [configState, setConfigState] = useState<'loading' | 'ready' | 'no_key' | 'no_backend'>(
+    'loading',
+  );
 
   useEffect(() => {
     fetchConfig()
-      .then((c) => setConfigured(c.geminiConfigured))
-      .catch(() => setConfigured(false));
+      .then((c) => setConfigState(c.geminiConfigured ? 'ready' : 'no_key'))
+      .catch(() => setConfigState('no_backend'));
   }, []);
 
   async function handleAnalyze(input: AnalyzeInput) {
@@ -58,7 +60,7 @@ export default function App() {
           </p>
         </section>
 
-        {configured === false && (
+        {configState === 'no_key' && (
           <div className="mx-auto mt-8 flex max-w-3xl items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-200">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             <p>
@@ -78,6 +80,17 @@ export default function App() {
           </div>
         )}
 
+        {configState === 'no_backend' && (
+          <div className="mx-auto mt-8 flex max-w-3xl items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+            <p>
+              Can&apos;t reach the API server. Start both apps with{' '}
+              <code className="font-mono">npm run dev</code> from the project root (the backend
+              runs on port 5000), then refresh this page.
+            </p>
+          </div>
+        )}
+
         <div className="mt-10">
           {loading ? (
             <LoadingState />
@@ -88,7 +101,7 @@ export default function App() {
               <UploadPanel
                 onAnalyze={handleAnalyze}
                 loading={loading}
-                disabled={configured === false}
+                disabled={configState === 'no_key' || configState === 'no_backend'}
               />
               {error && (
                 <div className="mt-4 flex items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">
