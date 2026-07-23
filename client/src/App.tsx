@@ -4,8 +4,9 @@ import Header from './components/Header';
 import UploadPanel from './components/UploadPanel';
 import AnalysisResults from './components/AnalysisResults';
 import LoadingState from './components/LoadingState';
-import { analyzeResume, fetchConfig } from './lib/api';
-import { AnalysisResult, AnalyzeInput } from './lib/types';
+import HistoryPanel from './components/HistoryPanel';
+import { analyzeResume, deleteResume, fetchConfig, fetchResume, fetchResumes } from './lib/api';
+import { AnalysisResult, AnalyzeInput, ResumeSummary } from './lib/types';
 
 const features = [
   { icon: Gauge, title: 'ATS scoring', desc: 'See how automated screeners rank your resume.' },
@@ -20,12 +21,39 @@ export default function App() {
   const [configState, setConfigState] = useState<'loading' | 'ready' | 'no_key' | 'no_backend'>(
     'loading',
   );
+  const [history, setHistory] = useState<ResumeSummary[]>([]);
+
+  function refreshHistory() {
+    fetchResumes()
+      .then(setHistory)
+      .catch(() => setHistory([]));
+  }
 
   useEffect(() => {
     fetchConfig()
       .then((c) => setConfigState(c.geminiConfigured ? 'ready' : 'no_key'))
       .catch(() => setConfigState('no_backend'));
+    refreshHistory();
   }, []);
+
+  async function handleViewHistory(id: string) {
+    try {
+      const record = await fetchResume(id);
+      setError(null);
+      setResult(record.analysis);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setError('Could not load that analysis.');
+    }
+  }
+
+  async function handleDeleteHistory(id: string) {
+    try {
+      await deleteResume(id);
+    } finally {
+      refreshHistory();
+    }
+  }
 
   async function handleAnalyze(input: AnalyzeInput) {
     setLoading(true);
@@ -34,6 +62,7 @@ export default function App() {
     try {
       const analysis = await analyzeResume(input);
       setResult(analysis);
+      refreshHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -119,6 +148,12 @@ export default function App() {
                   </div>
                 ))}
               </div>
+
+              <HistoryPanel
+                items={history}
+                onView={handleViewHistory}
+                onDelete={handleDeleteHistory}
+              />
             </div>
           )}
         </div>
@@ -126,8 +161,8 @@ export default function App() {
 
       <footer className="border-t border-white/5 py-6">
         <p className="text-center text-xs text-slate-500">
-          ResumeIQ · Built with React &amp; Google Gemini. Your resume is analyzed on demand and
-          never stored.
+          ResumeIQ · Built with React &amp; Google Gemini. Analyses are saved to your local
+          database so you can revisit them anytime.
         </p>
       </footer>
     </div>

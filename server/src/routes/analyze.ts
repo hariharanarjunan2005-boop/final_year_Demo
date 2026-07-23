@@ -4,6 +4,7 @@ import { config, isGeminiConfigured } from '../config';
 import { extractText, isSupportedMimeType } from '../lib/pdf';
 import { normalizeJobDescription, validateResumeText } from '../lib/text';
 import { analyzeResume } from '../services/gemini';
+import { getStore } from '../storage';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -45,7 +46,17 @@ analyzeRouter.post(
 
       const jobDescription = normalizeJobDescription(req.body?.jobDescription);
       const analysis = await analyzeResume(validation.value, jobDescription);
-      return res.json({ analysis });
+
+      const saved = getStore().save({
+        filename: req.file?.originalname ?? 'pasted-resume.txt',
+        mimeType: req.file?.mimetype ?? 'text/plain',
+        fileData: req.file?.buffer ?? null,
+        resumeText: validation.value,
+        jobDescription: jobDescription || null,
+        analysis,
+      });
+
+      return res.json({ analysis, resume: saved });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unexpected error.';
       // eslint-disable-next-line no-console
