@@ -4,6 +4,7 @@ import express, { Application, NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import multer from 'multer';
 import { analyzeRouter } from './routes/analyze';
+import { resumesRouter } from './routes/resumes';
 
 export function createApp(): Application {
   const app = express();
@@ -17,6 +18,7 @@ export function createApp(): Application {
   });
 
   app.use('/api', analyzeRouter);
+  app.use('/api', resumesRouter);
 
   // Serve the built client in production (single-host deploy). Resolve the
   // dist folder from either the repo root or the server/ working directory.

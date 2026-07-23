@@ -16,6 +16,23 @@ export interface AnalysisResult {
   sections: SectionFeedback[];
 }
 
+export interface ResumeSummary {
+  id: string;
+  filename: string;
+  mimeType: string;
+  overallScore: number;
+  atsScore: number;
+  jobMatchScore: number | null;
+  hasFile: boolean;
+  createdAt: string;
+}
+
+export interface ResumeRecord extends ResumeSummary {
+  resumeText: string;
+  jobDescription: string | null;
+  analysis: AnalysisResult;
+}
+
 export interface AnalyzeInput {
   file?: File | null;
   resumeText?: string;

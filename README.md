@@ -78,6 +78,7 @@ npm test            # vitest unit/integration tests (client + server)
 | `GEMINI_MODEL`    | `gemini-flash-latest` | Model used for analysis.                     |
 | `PORT`            | `5000`             | Server port.                                 |
 | `MAX_UPLOAD_BYTES`| `5242880` (5 MB)   | Max resume upload size.                      |
+| `DATABASE_PATH`   | `server/data/resumes.db` | SQLite database file location.         |
 
 ## Deployment
 
@@ -90,7 +91,27 @@ docker build -t resumeiq .
 docker run -p 5000:5000 -e GEMINI_API_KEY=your_key resumeiq
 ```
 
+## Storage
+
+Every analyzed resume is stored in an embedded **SQLite** database
+(`server/data/resumes.db`, auto-created on first run — no external service or signup
+needed). Each record keeps the original uploaded file bytes, the extracted text, the job
+description, and the full analysis JSON. The UI shows a "Previous analyses" panel where
+you can re-open, download, or delete past resumes.
+
+API endpoints:
+
+```
+POST   /api/analyze            # analyze + store
+GET    /api/resumes            # list stored analyses
+GET    /api/resumes/:id        # full record (text + analysis)
+GET    /api/resumes/:id/file   # download the original upload
+DELETE /api/resumes/:id        # remove a record
+```
+
+When deploying with Docker, mount a volume at `/app/server/data` to persist the database
+across container restarts.
+
 ## Notes
 
-- Resumes are analyzed on demand and never persisted.
 - Supported uploads: `application/pdf` and `text/plain` (up to 5 MB).

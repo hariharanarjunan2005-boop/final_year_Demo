@@ -1,4 +1,4 @@
-import { AnalysisResult, AnalyzeInput } from './types';
+import { AnalysisResult, AnalyzeInput, ResumeRecord, ResumeSummary } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -36,4 +36,27 @@ export async function analyzeResume(input: AnalyzeInput): Promise<AnalysisResult
 
   const data = await res.json();
   return data.analysis as AnalysisResult;
+}
+
+export async function fetchResumes(): Promise<ResumeSummary[]> {
+  const res = await fetch('/api/resumes');
+  if (!res.ok) throw new ApiError(await parseError(res), res.status);
+  const data = await res.json();
+  return data.resumes as ResumeSummary[];
+}
+
+export async function fetchResume(id: string): Promise<ResumeRecord> {
+  const res = await fetch(`/api/resumes/${id}`);
+  if (!res.ok) throw new ApiError(await parseError(res), res.status);
+  const data = await res.json();
+  return data.resume as ResumeRecord;
+}
+
+export async function deleteResume(id: string): Promise<void> {
+  const res = await fetch(`/api/resumes/${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new ApiError(await parseError(res), res.status);
+}
+
+export function resumeFileUrl(id: string): string {
+  return `/api/resumes/${id}/file`;
 }
