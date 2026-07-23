@@ -1,8 +1,11 @@
 import path from 'path';
 import dotenv from 'dotenv';
 
-// Load server/.env regardless of the process working directory.
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+// Load the server .env whether the process is started from the repo root
+// or from the server/ directory. dotenv never overrides vars already set,
+// so loading both candidate paths is safe.
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), 'server/.env') });
 
 export const config = {
   port: Number(process.env.PORT ?? 5000),
